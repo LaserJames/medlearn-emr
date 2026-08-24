@@ -370,9 +370,10 @@ html, body { height: 100%; font-family: var(--font); background: var(--bg); colo
 
 /* ── Read-only chart mode ── */
 /* #tab-billing and #tab-rx are excluded: those tabs manage their own button visibility (e.g. Submit Claim, Write Rx) independent of chart lock state */
-.chart-readonly .tab-content:not(#tab-billing):not(#tab-rx) .btn.primary,
-.chart-readonly .tab-content:not(#tab-billing):not(#tab-rx) .btn.warning,
-.chart-readonly .tab-content:not(#tab-billing):not(#tab-rx) .btn.danger,
+/* #tab-labels is excluded: printing labels doesn't modify the chart */
+.chart-readonly .tab-content:not(#tab-billing):not(#tab-rx):not(#tab-labels) .btn.primary,
+.chart-readonly .tab-content:not(#tab-billing):not(#tab-rx):not(#tab-labels) .btn.warning,
+.chart-readonly .tab-content:not(#tab-billing):not(#tab-rx):not(#tab-labels) .btn.danger,
 .pt-header-actions.chart-readonly .btn { display: none !important; }
 
 /* ── Finalize Visit button ── */
