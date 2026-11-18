@@ -149,8 +149,10 @@ html, body { height: 100%; font-family: var(--font); background: var(--bg); colo
 .allergy-bar { background: rgba(248,81,73,0.08); border-bottom: 1px solid rgba(248,81,73,0.2); padding: 7px 24px; font-size: 12px; color: var(--red); display: none; align-items: center; gap: 8px; }
 .chart-tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 20px; overflow-x: auto; flex-shrink: 0; gap: 2px; }
 .c-tab { padding: 11px 14px; font-size: 12px; cursor: pointer; color: var(--text2); border-bottom: 2px solid transparent; transition: all 0.15s; white-space: nowrap; display: flex; align-items: center; gap: 5px; font-weight: 500; }
-.c-tab:hover { color: var(--text); }
-.c-tab.active { color: var(--accent-hover); border-bottom-color: var(--accent); }
+.c-tab:hover { color: var(--text); background: var(--surface2); border-radius: 6px 6px 0 0; }
+.c-tab.active { color: #fff; background: var(--accent); border-bottom-color: transparent; border-radius: 6px 6px 0 0; font-weight: 600; }
+.c-tab.active:hover { color: #fff; }
+.c-tab.active .tc { background: rgba(255,255,255,0.25); color: #fff; }
 .tc { background: var(--surface3); border-radius: 8px; padding: 1px 5px; font-size: 10px; font-family: var(--mono); }
 .chart-body { flex: 1; overflow-y: auto; padding: 20px 24px; }
 
@@ -412,7 +414,7 @@ html, body { height: 100%; font-family: var(--font); background: var(--bg); colo
 .cms-sl-head { background: var(--surface3); font-size: 8px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.03em; }
 
 /* ── Code lookup (ICD-10 / CPT) ── */
-.code-dropdown { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); max-height: 240px; overflow-y: auto; z-index: 30; box-shadow: 0 4px 16px rgba(0,0,0,0.25); }
+.code-dropdown { position: static; margin-top: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); max-height: 420px; overflow-y: auto; z-index: 30; box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
 .code-dropdown.hidden { display: none; }
 .code-dropdown-item { padding: 6px 10px; font-size: 12px; cursor: pointer; border-bottom: 1px solid var(--border); color: var(--text); }
 .code-dropdown-item:last-child { border-bottom: none; }
@@ -716,7 +718,7 @@ html, body { height: 100%; font-family: var(--font); background: var(--bg); colo
             <div class="mf"><label>Address</label><input type="text" id="nr-addr" placeholder="123 Main St, City, State 00000" /></div>
             <div class="fr c2">
               <div class="mf"><label>Emergency Contact</label><input type="text" id="nr-emerg" placeholder="Name (Relation) – Phone" /></div>
-              <div class="mf"><label>Primary Provider</label><input type="text" id="nr-prov" placeholder="Dr. Smith" /></div>
+              <div class="mf"><label>Primary Provider</label><input type="text" id="nr-prov" list="provider-list" placeholder="Start typing or pick from list" /><datalist id="provider-list"><option value="Dr. Sarah Mitchell, MD"><option value="Dr. Robert Alvarez, DO"><option value="Dr. Angela Chen, MD"><option value="Dr. Marcus Johnson, MD"><option value="Dr. Emily Patel, MD"><option value="Dr. David Thompson, MD"></datalist></div>
             </div>
             <div class="mf"><label>Chief Complaint / Reason for Visit</label><textarea id="nr-cc" placeholder="Patient's primary reason for registration..."></textarea></div>
             <button class="btn primary" style="padding:10px 24px;font-size:14px" onclick="registerPatient()">Register Patient →</button>
@@ -1258,7 +1260,7 @@ P (Plan): Treatment, orders, follow-up"></textarea></div>
       <div class="fr c2"><div class="mf"><label>Phone</label><input type="tel" id="ed-phone" /></div><div class="mf"><label>Email</label><input type="email" id="ed-email" /></div></div>
       <div class="mf"><label>Address</label><input type="text" id="ed-addr" /></div>
       <div class="fr c2"><div class="mf"><label>Insurance</label><input type="text" id="ed-ins" /></div><div class="mf"><label>Emergency Contact</label><input type="text" id="ed-emerg" /></div></div>
-      <div class="mf"><label>Primary Provider</label><input type="text" id="ed-prov" /></div>
+      <div class="mf"><label>Primary Provider</label><input type="text" id="ed-prov" list="provider-list" placeholder="Start typing or pick from list" /></div>
     </div>
     <div class="modal-foot"><button class="btn" onclick="closeM('modal-edit-demo')">Cancel</button><button class="btn primary" onclick="saveEditDemo()">Save Changes</button></div>
   </div>
@@ -4300,6 +4302,76 @@ async function saveRxOrder() {
 }
 
 // ═══════════════════════════════════════════
+// ════════════════════════════════════════════════════════════
+// PROVIDER DIRECTORY — FICTIONAL providers for billing practice
+// NPIs intentionally fail the NPI check-digit test and EINs use
+// unassigned IRS prefixes, so none can match a real provider.
+// Phone numbers use the reserved fictional 555-01xx range.
+// ════════════════════════════════════════════════════════════
+const PROVIDER_DIRECTORY = [
+  { id:'mitchell', name:'Sarah Mitchell', credentials:'MD', specialty:'Family Medicine', taxonomy:'207Q00000X', npi:'1427583910',
+    practice:'Heart of Texas Family Medicine', groupNpi:'1938274651', ein:'07-4829163',
+    address:'2500 Bluebonnet Medical Dr, Suite 200', city:'Waco', state:'TX', zip:'76710', phone:'(254) 555-0142', fax:'(254) 555-0143',
+    facility:'Heart of Texas Family Medicine — Main Clinic', facilityAddress:'2500 Bluebonnet Medical Dr, Suite 200, Waco, TX 76710', facilityNpi:'1938274651' },
+  { id:'alvarez', name:'Robert Alvarez', credentials:'DO', specialty:'Family Medicine', taxonomy:'207Q00000X', npi:'1659302847',
+    practice:'Heart of Texas Family Medicine', groupNpi:'1938274651', ein:'07-4829163',
+    address:'2500 Bluebonnet Medical Dr, Suite 200', city:'Waco', state:'TX', zip:'76710', phone:'(254) 555-0142', fax:'(254) 555-0143',
+    facility:'Heart of Texas Family Medicine — Main Clinic', facilityAddress:'2500 Bluebonnet Medical Dr, Suite 200, Waco, TX 76710', facilityNpi:'1938274651' },
+  { id:'chen', name:'Angela Chen', credentials:'MD', specialty:'Internal Medicine', taxonomy:'207R00000X', npi:'1316849205',
+    practice:'Brazos Valley Internal Medicine', groupNpi:'1780462395', ein:'17-6304928',
+    address:'815 Pecan Grove Blvd', city:'Fort Worth', state:'TX', zip:'76104', phone:'(817) 555-0167', fax:'(817) 555-0168',
+    facility:'Brazos Valley Internal Medicine', facilityAddress:'815 Pecan Grove Blvd, Fort Worth, TX 76104', facilityNpi:'1780462395' },
+  { id:'johnson', name:'Marcus Johnson', credentials:'MD', specialty:'Pediatrics', taxonomy:'208000000X', npi:'1548206739',
+    practice:'Lone Star Pediatrics', groupNpi:'1205938462', ein:'28-1593746',
+    address:'3300 Live Oak Pkwy, Suite B', city:'Austin', state:'TX', zip:'78745', phone:'(512) 555-0119', fax:'(512) 555-0120',
+    facility:'Lone Star Pediatrics', facilityAddress:'3300 Live Oak Pkwy, Suite B, Austin, TX 78745', facilityNpi:'1205938462' },
+  { id:'patel', name:'Emily Patel', credentials:'MD', specialty:'Orthopaedic Surgery', taxonomy:'207X00000X', npi:'1872039456',
+    practice:'Central Texas Orthopedic Associates', groupNpi:'1467320985', ein:'49-7205318',
+    address:'1200 Mesquite Ridge Rd, Suite 410', city:'Waco', state:'TX', zip:'76712', phone:'(254) 555-0181', fax:'(254) 555-0182',
+    facility:'Central Texas Surgery Center', facilityAddress:'1210 Mesquite Ridge Rd, Waco, TX 76712', facilityNpi:'1093846257' },
+  { id:'thompson', name:'David Thompson', credentials:'MD', specialty:'Cardiovascular Disease', taxonomy:'207RC0000X', npi:'1730598625',
+    practice:'Bluebonnet Cardiology Group', groupNpi:'1584029376', ein:'69-3810472',
+    address:'4700 Prairie Wind Dr, Suite 300', city:'Fort Worth', state:'TX', zip:'76132', phone:'(817) 555-0155', fax:'(817) 555-0156',
+    facility:'Bluebonnet Cardiology Group', facilityAddress:'4700 Prairie Wind Dr, Suite 300, Fort Worth, TX 76132', facilityNpi:'1584029376' }
+];
+function providerLabel(d) { return `Dr. ${d.name}, ${d.credentials}`; }
+function findProvider(text) {
+  if (!text) return null;
+  const t = text.toLowerCase();
+  return PROVIDER_DIRECTORY.find(d => t.includes(d.name.split(' ').slice(-1)[0].toLowerCase())) || null;
+}
+let _billingProviderId = null;
+function renderProviderCard() {
+  const box = document.getElementById('provider-card-body');
+  if (!box) return;
+  const d = PROVIDER_DIRECTORY.find(x => x.id === _billingProviderId);
+  if (!d) { box.innerHTML = '<div style="font-size:12px;color:var(--text3)">Select a provider above to view their billing information.</div>'; return; }
+  const f = (label, val, mono) => `<div class="df"><label>${label}</label><div class="val${mono?' mono':''}">${val}</div></div>`;
+  box.innerHTML = `
+    <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">Rendering Provider</div>
+    <div class="data-grid" style="margin-bottom:14px">
+      ${f('Provider', providerLabel(d))}
+      ${f('Specialty', d.specialty)}
+      ${f('Individual NPI', d.npi, true)}
+      ${f('Taxonomy Code', d.taxonomy, true)}
+    </div>
+    <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">Billing Provider (Practice)</div>
+    <div class="data-grid" style="margin-bottom:14px">
+      ${f('Practice Name', d.practice)}
+      ${f('Group NPI', d.groupNpi, true)}
+      ${f('Federal Tax ID (EIN)', d.ein, true)}
+      ${f('Phone', d.phone, true)}
+      ${f('Fax', d.fax, true)}
+      ${f('Address', `${d.address}<br>${d.city}, ${d.state} ${d.zip}`)}
+    </div>
+    <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">Service Facility</div>
+    <div class="data-grid">
+      ${f('Facility Name', d.facility)}
+      ${f('Facility Address', d.facilityAddress)}
+      ${f('Facility NPI', d.facilityNpi, true)}
+    </div>`;
+}
+function selectBillingProvider(id) { _billingProviderId = id || null; renderProviderCard(); }
 // CPT CODES — common outpatient procedure codes (local lookup)
 // ═══════════════════════════════════════════
 const CPT_CODES = [
@@ -4749,7 +4821,22 @@ async function renderBillingTab() {
     </div>
   </div>`;
 
-  el.innerHTML = `${claimsHistory}${codeLookup}${formSel}
+  const matchedProv = findProvider(p.provider);
+  if (!_billingProviderId || _billingProviderPt !== p.id) { _billingProviderId = matchedProv ? matchedProv.id : null; _billingProviderPt = p.id; }
+  const providerCard = `<div class="sc" style="margin-bottom:14px">
+    <div class="sc-head"><h3>👨‍⚕️ Provider Billing Information</h3>
+      <select class="cms-input" style="width:auto;min-width:240px" onchange="selectBillingProvider(this.value)">
+        <option value="">— Select provider —</option>
+        ${PROVIDER_DIRECTORY.map(d => `<option value="${d.id}" ${d.id===_billingProviderId?'selected':''}>${providerLabel(d)} — ${d.specialty}</option>`).join('')}
+      </select>
+    </div>
+    <div class="sc-body">
+      <div style="font-size:11px;color:var(--text3);margin-bottom:12px">${p.provider ? `Patient's primary provider on file: <strong style="color:var(--text2)">${p.provider}</strong>${matchedProv?'':' (not in provider directory — choose one from the list)'}` : 'No primary provider on file for this patient — choose one from the list.'} &nbsp;Use this information to complete Boxes 24J, 25, 31, 32 and 33 of the claim. <em>All provider data is fictional, for training only.</em></div>
+      <div id="provider-card-body"></div>
+    </div>
+  </div>`;
+
+  el.innerHTML = `${claimsHistory}${codeLookup}${providerCard}${formSel}
   <div id="wrap-ub04" style="display:${_billingFormType==='ub04'?'block':'none'}">${_billingFormType==='ub04'?buildUB04HTML(p,canSubmit):''}</div>
   <div id="wrap-cms1500" style="display:${_billingFormType==='cms1500'?'block':'none'}">
   <div class="sc cms-form" style="overflow:hidden">
@@ -4865,7 +4952,7 @@ async function renderBillingTab() {
     `)}
     ${row('1fr 1fr 1fr', `
       ${cell('32a. NPI &nbsp; / &nbsp; 32b. Other ID', `<div style="display:flex;gap:4px">${G('cms-facility-npi','NPI')}${G('cms-facility-other-id','Other ID')}</div>`)}
-      ${cell('33. Billing Provider Info &amp; Phone', `${G('cms-billing-name','Provider / Practice name')}<div style="margin-top:4px">${G('cms-billing-phone','Phone')}</div>`)}
+      ${cell('33. Billing Provider Info &amp; Phone', `${G('cms-billing-name','Provider / Practice name')}<div style="margin-top:4px">${G('cms-billing-addr','Address, City, State, ZIP')}</div><div style="margin-top:4px">${G('cms-billing-phone','Phone')}</div>`)}
       ${cell('33a. NPI &nbsp; / &nbsp; 33b. Other ID', `<div style="display:flex;gap:4px">${G('cms-billing-npi','NPI')}${G('cms-billing-other-id','Other ID')}</div>`)}
     `)}
     ${submitBtns}
@@ -4873,8 +4960,10 @@ async function renderBillingTab() {
   </div>`;
 
   renderCodeChips();
+  renderProviderCard();
 }
 
+let _billingProviderPt = null;
 let _billingFormType = 'cms1500';
 let _billingDx = [];   // {code, desc} ICD-10 diagnosis codes
 let _billingProc = []; // {code, desc} CPT procedure codes
@@ -4889,7 +4978,7 @@ function searchICD10(term) {
   if (!term) { box.classList.add('hidden'); box.innerHTML = ''; return; }
   _icdSearchTimer = setTimeout(async () => {
     try {
-      const url = `https://clinicaltables.nlm.nih.gov/api/icd10cm/v3/search?sf=code,name&terms=${encodeURIComponent(term)}&maxList=15`;
+      const url = `https://clinicaltables.nlm.nih.gov/api/icd10cm/v3/search?sf=code,name&terms=${encodeURIComponent(term)}&maxList=30`;
       const res = await fetch(url);
       const data = await res.json();
       const results = (data[3] || []).map((row,i) => ({ code: row[0], desc: row[1] }));
@@ -4914,7 +5003,7 @@ function searchCPT(term) {
   if (!box) return;
   term = term.trim().toLowerCase();
   if (!term) { box.classList.add('hidden'); box.innerHTML = ''; return; }
-  const results = CPT_CODES.filter(c => c.code.toLowerCase().includes(term) || c.desc.toLowerCase().includes(term)).slice(0,15);
+  const results = CPT_CODES.filter(c => c.code.toLowerCase().includes(term) || c.desc.toLowerCase().includes(term)).slice(0,30);
   if (!results.length) {
     box.innerHTML = '<div class="code-dropdown-empty">No matches found</div>';
   } else {
@@ -5225,7 +5314,7 @@ function getClaimFormData() {
     physSig: g('cms-phys-sig'), physSigDate: g('cms-phys-sig-date'),
     facilityName: g('cms-facility-name'), facilityAddr: g('cms-facility-addr'),
     facilityNpi: g('cms-facility-npi'), facilityOtherId: g('cms-facility-other-id'),
-    billingName: g('cms-billing-name'), billingPhone: g('cms-billing-phone'),
+    billingName: g('cms-billing-name'), billingAddr: g('cms-billing-addr'), billingPhone: g('cms-billing-phone'),
     billingNpi: g('cms-billing-npi'), billingOtherId: g('cms-billing-other-id')
   };
 }
