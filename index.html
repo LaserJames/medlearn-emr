@@ -1207,6 +1207,18 @@ html, body { height: 100%; font-family: var(--font); background: var(--bg); colo
         </div>
       </div>
 
+      <!-- COLOR VISION (ISHIHARA) -->
+      <div style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:14px">
+        <div style="background:rgba(112,72,232,0.10);padding:8px 14px;font-size:11px;font-weight:600;color:var(--purple);text-transform:uppercase;letter-spacing:0.06em">🎨 Color Vision — Ishihara</div>
+        <div style="padding:14px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <span style="min-width:160px;font-size:13px;font-weight:600">Plates Correct</span>
+            <input type="number" id="vs-ishihara" min="0" max="14" step="1" placeholder="0–14" style="width:85px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:15px;font-family:var(--mono);background:var(--surface2);color:var(--text)" />
+            <span style="font-size:15px;font-weight:700;color:var(--text2);font-family:var(--mono)">/ 14</span>
+          </div>
+        </div>
+      </div>
+
       <div class="mf"><label>Notes / Observations</label><textarea id="vs-notes" placeholder="Additional observations..."></textarea></div>
     </div>
     <div class="modal-foot"><button class="btn" onclick="closeM('modal-vision')">Cancel</button><button class="btn primary" onclick="saveVision()">Save Vision Screening</button></div>
@@ -3390,6 +3402,13 @@ function renderVision() {
             </div>
           </div>
         </div>
+        ${(v.ishihara !== undefined && v.ishihara !== '') ? `<div style="margin-top:14px">
+          <div style="font-size:10px;font-weight:600;color:var(--purple);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">🎨 Color Vision · Ishihara</div>
+          <div style="display:inline-block;min-width:140px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;text-align:center">
+            <div style="font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px">Plates Correct</div>
+            <div style="font-size:20px;font-weight:700;font-family:var(--mono);color:var(--text)">${v.ishihara} / 14</div>
+          </div>
+        </div>` : ''}
         ${v.notes ? `<div style="margin-top:10px;font-size:12px;color:var(--text2);padding:8px 10px;background:var(--surface3);border-radius:var(--radius)">📝 ${v.notes}</div>` : ''}
       </div>`;
     }).join('')
@@ -3398,6 +3417,11 @@ function renderVision() {
 
 async function saveVision() {
   const idx = parseInt(document.getElementById('vs-edit-index').value);
+  const ishiharaRaw = document.getElementById('vs-ishihara').value.trim();
+  if (ishiharaRaw !== '' && !/^(\d|1[0-4])$/.test(ishiharaRaw)) {
+    toast('Ishihara score must be a whole number from 0 to 14', 'error');
+    return;
+  }
   const item = {
     date: document.getElementById('vs-date').value,
     distCorrected: document.getElementById('vs-dist-corrected').checked,
@@ -3410,6 +3434,7 @@ async function saveVision() {
     nearOd: document.getElementById('vs-near-od').value.trim(),
     nearOs: document.getElementById('vs-near-os').value.trim(),
     nearOu: document.getElementById('vs-near-ou').value.trim(),
+    ishihara: ishiharaRaw,
     notes: document.getElementById('vs-notes').value,
     performedBy: document.getElementById('vs-performed-by').value || currentUserProfile?.displayName || currentUser.email,
     by: currentUserProfile?.displayName || currentUser.email
@@ -3422,7 +3447,7 @@ async function saveVision() {
     await pushToArray('vision', item); toast('Vision screening recorded');
   }
   closeM('modal-vision');
-  ['vs-date','vs-dist-od','vs-dist-os','vs-dist-ou','vs-near-od','vs-near-os','vs-near-ou','vs-notes','vs-performed-by'].forEach(id => document.getElementById(id).value='');
+  ['vs-date','vs-dist-od','vs-dist-os','vs-dist-ou','vs-near-od','vs-near-os','vs-near-ou','vs-ishihara','vs-notes','vs-performed-by'].forEach(id => document.getElementById(id).value='');
   ['vs-dist-corrected','vs-dist-uncorrected','vs-near-corrected','vs-near-uncorrected'].forEach(id => document.getElementById(id).checked=false);
   document.getElementById('vs-edit-index').value = '-1';
 }
@@ -3441,6 +3466,7 @@ function editVision(i) {
   document.getElementById('vs-near-od').value = v.nearOd||'';
   document.getElementById('vs-near-os').value = v.nearOs||'';
   document.getElementById('vs-near-ou').value = v.nearOu||'';
+  document.getElementById('vs-ishihara').value = v.ishihara||'';
   document.getElementById('vs-notes').value = v.notes||'';
   document.getElementById('vs-performed-by').value = v.performedBy||v.by||'';
   document.getElementById('modal-vision').classList.remove('hidden');
